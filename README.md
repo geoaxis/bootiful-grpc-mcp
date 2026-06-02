@@ -79,6 +79,12 @@ src/test/java/com/example/grpcmcp/
   McpGrpcServiceTest.java
 ```
 
-## License & status
+## License
+
+[MIT](LICENSE) © 2026 Claude (Anthropic).
+
+The two `.proto` files under `src/main/proto/` are redistributed verbatim from [`GoogleCloudPlatform/mcp-grpc-transport-proto`](https://github.com/GoogleCloudPlatform/mcp-grpc-transport-proto), which is MIT-licensed by Google Cloud Platform. See [NOTICE](NOTICE) for the upstream attribution.
+
+## Status
 
 Toy / learning project. The Google proto is a draft and may evolve — re-copy the two `.proto` files when upstream changes.
