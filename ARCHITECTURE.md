@@ -60,8 +60,8 @@ classDiagram
         +listResourceTemplates()
         +listPrompts()
         +getPrompt()
-        +listTools()  *override*
-        +callTool()   *override*
+        +listTools()
+        +callTool()
         +complete()
     }
 
@@ -95,23 +95,23 @@ End-to-end timing of one RPC, from the wire down to the tool method.
 ```mermaid
 sequenceDiagram
     autonumber
-    participant C as grpcurl<br/>(or any gRPC client)
-    participant Netty as Netty HTTP/2<br/>(spring-grpc starter)
+    participant C as grpcurl
+    participant Netty as Netty HTTP/2 server
     participant Disp as gRPC dispatcher
     participant Svc as McpGrpcService
     participant Tool as HelloTool
 
-    C->>Netty: HTTP/2 HEADERS + DATA<br/>(:path /model_context_protocol.Mcp/CallTool, protobuf body)
+    C->>Netty: HTTP/2 HEADERS plus DATA <br/> path /model_context_protocol.Mcp/CallTool
     Netty->>Disp: decode CallToolRequest
-    Disp->>Svc: callTool(req, StreamObserver)
-    Note over Svc: req.hasRequest() ? ✓<br/>req.getRequest().getName() == "sayHello" ? ✓
-    Svc->>Svc: args = req.getRequest().getArguments()<br/>name = args.fields["name"].string_value
-    Svc->>Tool: greet("World")
-    Tool-->>Svc: "Hello, World!"
-    Svc->>Svc: build CallToolResponse with<br/>Content{ TextContent(text="Hello, World!") }
-    Svc-->>Disp: out.onNext(response); out.onCompleted()
+    Disp->>Svc: callTool with request and StreamObserver
+    Note over Svc: req.hasRequest is true <br/> request.name equals sayHello
+    Svc->>Svc: extract arguments Struct <br/> read fields name as string
+    Svc->>Tool: greet World
+    Tool-->>Svc: Hello, World!
+    Svc->>Svc: build CallToolResponse <br/> with Content containing TextContent
+    Svc-->>Disp: onNext response then onCompleted
     Disp-->>Netty: serialize protobuf
-    Netty-->>C: HTTP/2 DATA + trailers (grpc-status: 0)
+    Netty-->>C: HTTP/2 DATA plus trailers grpc-status 0
 ```
 
 **Key points**
@@ -279,11 +279,7 @@ flowchart LR
     Compile --> Jar
 ```
 
-**Things to know if this build breaks**
-
-- The protobuf-java *runtime* version and protoc *compiler* version are both pulled from the spring-grpc BOM (`org.springframework.grpc:spring-grpc-dependencies:1.0.3`), so we never pin them ourselves. If you bump `springGrpc` in `libs.versions.toml`, both move together.
-- Spring Boot 4.1 will absorb the gRPC starters under `org.springframework.boot:spring-boot-starter-grpc-*`. When that happens, the BOM import in `build.gradle` becomes redundant — Spring Boot's own BOM will manage gRPC versions. See the upgrade note in `CLAUDE.md`.
-- The Spring Boot Gradle plugin requires Gradle ≥ 8.14 (we use 8.14). Older wrapper versions fail at plugin apply time.
+Operational notes (Gradle/Boot version coupling, BOM-managed protoc, troubleshooting) live in [README.md](README.md). This document keeps to the architectural shape.
 
 ---
 
