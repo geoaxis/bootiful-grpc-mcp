@@ -1,0 +1,16 @@
+[versions]
+springBoot          = "4.0.6"
+springGrpc          = "1.0.3"
+dependencyMgmt      = "1.1.7"
+protobufPlugin      = "0.9.6"
+
+[libraries]
+spring-grpc-bom                = { module = "org.springframework.grpc:spring-grpc-dependencies",            version.ref = "springGrpc" }
+spring-grpc-server-starter     = { module = "org.springframework.grpc:spring-grpc-server-spring-boot-starter", version.ref = "springGrpc" }
+spring-grpc-test               = { module = "org.springframework.grpc:spring-grpc-test",                    version.ref = "springGrpc" }
+spring-boot-starter-test       = { module = "org.springframework.boot:spring-boot-starter-test" }
+
+[plugins]
+spring-boot         = { id = "org.springframework.boot",        version.ref = "springBoot" }
+dependency-mgmt     = { id = "io.spring.dependency-management", version.ref = "dependencyMgmt" }
+protobuf            = { id = "com.google.protobuf",             version.ref = "protobufPlugin" }
